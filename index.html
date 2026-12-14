@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voyage 26</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="pil">
+    <a href="#beranda" class="logo"><i></i>Voyage 26</a>
+    <button class="burger" id="burger" aria-label="Buka menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <nav aria-label="Menu utama">
+      <ul id="menu">
+        <li><a href="#galeri">Galeri</a></li>
+        <li><a href="#linimasa">Our Journey</a></li>
+        <li><a href="#lagu">Lagu</a></li>
+        <li><a href="#tentang">Kami</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="beranda">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Voyage 26</h1>
+      <p>Duaenam pelaut, satu lautan, sejuta cerita. Berlayar bukan tentang menaklukkan ombak, melainkan belajar bertahan di tengah badai.</p>
+      <a class="tombol" href="#galeri">Masuk galeri</a>
+    </div>
+    <div class="pelampung" aria-hidden="true"><span>26</span></div>
+  </div>
+</section>
+
+<section class="galeri" id="galeri">
+  <div class="gelombang" aria-hidden="true"></div>
+  <div class="wrap">
+    <h2 class="judul-bagian">Galeri</h2>
+    <p class="sub">Pilih kategori, lalu ketuk foto untuk melihatnya lebih besar.</p>
+    <div class="filter" id="filter" role="group" aria-label="Kategori foto"></div>
+    <div class="rak" id="rak"></div>
+  </div>
+</section>
+
+<section class="arus" id="linimasa">
+  <div class="gelombang" aria-hidden="true"></div>
+  <div class="wrap">
+    <h2 class="judul-bagian">Our Journey</h2>
+    <p class="sub">Perjalanan kami, dari yang paling baru.</p>
+    <ol class="linimasa" id="linimasaList"></ol>
+  </div>
+</section>
+
+<section class="lagu-bagian" id="lagu">
+  <div class="gelombang" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="kepala-lagu">
+      <div>
+        <h2 class="judul-bagian">Lagu favorit</h2>
+        <p class="sub">Satu lagu dari tiap pelaut. Pilih sampulnya, lalu putar.</p>
+      </div>
+      <div class="panah">
+        <button type="button" id="laguSebelum" aria-label="Lagu sebelumnya">&#8249;</button>
+        <button type="button" id="laguSesudah" aria-label="Lagu berikutnya">&#8250;</button>
+      </div>
+    </div>
+    <div class="alur" id="alur" tabindex="0" aria-label="Sampul lagu. Gunakan panah kiri dan kanan."></div>
+    <div class="panel-grid">
+      <div class="kaca" id="panelPilih">
+        <h3 class="kaca-judul">Sedang dipilih</h3>
+        <div class="pilih">
+          <div class="album"><div class="cakram"></div><img id="pSampul" alt=""></div>
+          <div class="info">
+            <b id="pJudul"></b>
+            <span class="artis" id="pArtis"></span>
+            <span class="oleh" id="pOleh"></span>
+            <p id="pAlasan"></p>
+            <div class="kontrol">
+              <button class="setel" id="pTombol" type="button" aria-label="Putar lagu">&#9654;</button>
+              <input id="pRange" type="range" min="0" max="100" step="0.1" value="0" aria-label="Posisi lagu">
+              <span class="waktu" id="pWaktu">0:00</span>
+            </div>
+            <div class="catatan" id="pCatatan" role="status"></div>
+          </div>
+        </div>
+      </div>
+      <div class="kaca">
+        <h3 class="kaca-judul">Daftar putar</h3>
+        <div class="daftar" id="daftarPutar" data-lenis-prevent></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pantai" id="tentang">
+  <div class="gelombang" aria-hidden="true"></div>
+  <div class="wrap">
+    <h2 class="judul-bagian">Armada kami</h2>
+    <p class="sub">Dua puluh enam kapal, satu pelayaran di lautan lepas.</p>
+    <div class="teman" id="teman"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="gelombang" aria-hidden="true"></div>
+  <div class="wrap"><b>Museum 26</b><br>Sampai jumpa di pelayaran berikutnya.</div>
+</footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Foto besar">
+  <button class="tutup" id="lbTutup" aria-label="Tutup">&times;</button>
+  <button class="sebelum" id="lbSebelum" aria-label="Foto sebelumnya">&#8249;</button>
+  <button class="sesudah" id="lbSesudah" aria-label="Foto berikutnya">&#8250;</button>
+  <figure>
+    <img id="lbImg" alt="">
+    <figcaption>
+      <b id="lbJudul"></b>
+      <span id="lbInfo"></span>
+      <p id="lbCerita"></p>
+    </figcaption>
+  </figure>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.29/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/motion@14.14.0/dist/motion.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

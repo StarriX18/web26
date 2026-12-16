@@ -1,5 +1,5 @@
 :root{
-  --latar:#0b2a4a; --pasir:#fff3d6; --dalam:#0b2a4a; --dasar:#07203a;
+  --latar:#0b2a4a; --pasir:#fff3d6; --dalam:#0b2a4a; --dasar:#051a2f;
   --tinta:#0b2a4a; --teks:#eaf3fb; --abu:#a9c4dc; --garis:rgba(255,255,255,.14);
   --laut:#6ec1f5; --tosca:#2ec4b6; --kuning:#ffd23f; --koral:#ff6b5e;
   --lebar:1120px;
@@ -185,3 +185,38 @@ html.lenis,html.lenis body{height:auto}
 
 /* Sampul lagu dari gambar sendiri */
 .sampul-item img,.album img,.butir img{object-fit:cover}
+
+/* Tambah kenangan dan pesan dari pengunjung */
+.alat{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.alat .filter{margin-bottom:0}
+.tombol-tambah{font:inherit;font-weight:500;border:0;border-radius:999px;background:var(--kuning);color:var(--tinta);padding:10px 20px;min-height:44px;cursor:pointer}
+.tombol-tambah:hover{background:#fff}
+.dlg,.formpesan{color-scheme:dark}
+.dlg{width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px);margin:auto;padding:24px;border:1px solid rgba(255,255,255,.18);border-radius:16px;background:#0e3260;color:var(--teks);box-shadow:0 30px 70px rgba(0,0,0,.5);overflow:auto}
+.dlg::backdrop{background:rgba(3,14,28,.7);backdrop-filter:blur(4px)}
+.dlg h3{font-size:1.3rem;margin-bottom:16px}
+.isian{display:block;margin-bottom:14px;font-size:.9rem;color:var(--abu)}
+.isian input,.isian select,.isian textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:1rem;color:var(--teks);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:11px 14px;min-height:46px}
+.isian textarea{min-height:92px;resize:vertical}
+.isian select option{color:#0b2a4a}
+.isian input:focus,.isian select:focus,.isian textarea:focus{outline:2px solid var(--kuning);outline-offset:1px}
+.jebakan{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.baris{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.aksi{display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin-top:6px}
+.aksi .tombol{border:0;font:inherit;font-weight:500;cursor:pointer}
+.aksi .tombol:disabled{opacity:.6;cursor:default}
+.status{flex:1;min-width:140px;font-size:.88rem;color:#cfe3f5;min-height:1.3em;margin:0}
+.tombol-polos{font:inherit;font-weight:500;color:var(--teks);background:none;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:10px 20px;min-height:44px;cursor:pointer}
+.tombol-polos:hover{background:rgba(255,255,255,.1)}
+
+/* Pesan dalam botol */
+.botol{--w:#0a2749;background:linear-gradient(#0a2749,#07203a)}
+.formpesan{max-width:640px;margin-bottom:36px}
+.hitung{font-size:.8rem;color:var(--abu);text-align:right;margin:-8px 0 10px}
+.daftar-pesan{column-count:3;column-gap:16px}
+.pesan-kartu{break-inside:avoid;margin:0 0 16px;padding:18px 18px 16px;background:rgba(255,255,255,.07);border:1px solid var(--garis);border-top:4px solid var(--warna);border-radius:10px;backdrop-filter:blur(8px)}
+.pesan-kartu p{line-height:1.55;overflow-wrap:anywhere}
+.pengirim{margin-top:12px;display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:.9rem}
+.pengirim small{color:var(--abu);white-space:nowrap}
+@media (max-width:1000px){.daftar-pesan{column-count:2}}
+@media (max-width:760px){.daftar-pesan{column-count:1}.baris{grid-template-columns:1fr}}

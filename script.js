@@ -1,4 +1,4 @@
-const NAMA_MUSEUM = "Museum 26";
+const NAMA_MUSEUM = "Voyage 26";
 let lenis = null;
 
 const KENANGAN = [
@@ -45,6 +45,7 @@ const $ = id => document.getElementById(id);
 
 const tglIndo = t => { const [y,m,d] = t.split("-").map(Number); return `${d} ${BULAN[m-1]} ${y}`; };
 
+// Gambar sementara berupa kotak warna dengan judul
 function placeholder(judul, i, rasio){
   const w = 600, h = Math.round(w * rasio), c = WARNA[i % WARNA.length];
   const teks = judul.length > 26 ? judul.slice(0,25) + "…" : judul;
@@ -56,11 +57,21 @@ function placeholder(judul, i, rasio){
 }
 const RASIO = [1.25, 0.8, 1, 1.3, 0.9, 1.15, 0.85, 1.1];
 
-KENANGAN.sort((a,b) => b.tanggal.localeCompare(a.tanggal));
-KENANGAN.forEach((k,i) => { k.src = k.foto || placeholder(k.judul, i, RASIO[i % RASIO.length]); k.fallback = placeholder(k.judul, i, RASIO[i % RASIO.length]); });
+// Urutkan dari terbaru dan siapkan gambar
+function siapkan(){
+  KENANGAN.sort((a,b) => b.tanggal.localeCompare(a.tanggal));
+  KENANGAN.forEach((k,i) => { const r = RASIO[i % RASIO.length]; k.fallback = placeholder(k.judul, i, r); k.src = k.foto || k.fallback; });
+}
+siapkan();
 
+/* Filter + galeri */
 let aktif = "Semua", daftar = KENANGAN.slice(), posisi = 0;
-const kategori = ["Semua", ...new Set(KENANGAN.map(k => k.kategori))];
+let kategori = [];
+function hitungKategori(){
+  kategori = ["Semua", ...new Set(KENANGAN.map(k => k.kategori))];
+  if(!kategori.includes(aktif)) aktif = "Semua";
+}
+hitungKategori();
 
 function buatFilter(){
   $("filter").innerHTML = "";
@@ -126,15 +137,19 @@ lb.addEventListener("touchend", e => {
 });
 
 /* Linimasa */
-KENANGAN.forEach((k,i) => {
-  const li = document.createElement("li");
-  li.style.setProperty("--warna", WARNA[i % WARNA.length]);
-  li.innerHTML = "<h3></h3><div class='tgl'></div><p></p>";
-  li.querySelector("h3").textContent = k.judul;
-  li.querySelector(".tgl").textContent = `${tglIndo(k.tanggal)} · ${k.tempat}`;
-  li.querySelector("p").textContent = k.cerita || "";
-  $("linimasaList").appendChild(li);
-});
+function buatLinimasa(){
+  $("linimasaList").innerHTML = "";
+  KENANGAN.forEach((k,i) => {
+    const li = document.createElement("li");
+    li.style.setProperty("--warna", WARNA[i % WARNA.length]);
+    li.innerHTML = "<h3></h3><div class='tgl'></div><p></p>";
+    li.querySelector("h3").textContent = k.judul;
+    li.querySelector(".tgl").textContent = `${tglIndo(k.tanggal)} · ${k.tempat}`;
+    li.querySelector("p").textContent = k.cerita || "";
+    $("linimasaList").appendChild(li);
+  });
+}
+buatLinimasa();
 
 /* Armada: tiap orang satu kapal */
 const LAMBUNG = ["#ffd23f","#ff9a8b","#7fe0d4","#b9a8ff","#ffc08a"];
@@ -362,4 +377,139 @@ const tautan = [...document.querySelectorAll("nav a")];
 const pengamat = new IntersectionObserver(es => es.forEach(e => {
   if(e.isIntersecting) tautan.forEach(a => a.classList.toggle("aktif", a.getAttribute("href") === "#" + e.target.id));
 }), { rootMargin:"-45% 0px -50% 0px" });
-["beranda","galeri","linimasa","lagu","tentang"].forEach(id => { const s = document.getElementById(id); if(s) pengamat.observe(s); });
+["beranda","galeri","linimasa","lagu","tentang","pesan"].forEach(id => { const s = document.getElementById(id); if(s) pengamat.observe(s); });
+
+/* ===== Kenangan dan pesan dari pengunjung ===== */
+const KONFIG = window.KONFIG_MUSEUM || {};
+const db = (KONFIG.SUPABASE_URL && KONFIG.SUPABASE_KEY && window.supabase)
+  ? window.supabase.createClient(KONFIG.SUPABASE_URL, KONFIG.SUPABASE_KEY) : null;
+const AWAL = KENANGAN.slice();
+const baca = k => { try{ return JSON.parse(localStorage.getItem("museum26:" + k)) || []; }catch(e){ return []; } };
+const simpan = (k,v) => localStorage.setItem("museum26:" + k, JSON.stringify(v));
+const buatId = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const tglLengkap = iso => { const d = new Date(iso); return `${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`; };
+const dgnPengirim = (cerita, nama) => cerita + (cerita ? " " : "") + "(oleh " + nama + ")";
+const jeda = () => Date.now() - (+localStorage.getItem("museum26:terakhir") || 0) < 15000;
+const catatKirim = () => localStorage.setItem("museum26:terakhir", Date.now());
+
+async function perkecil(file, maks, mutu){
+  const bmp = await createImageBitmap(file);
+  const skala = Math.min(1, maks / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * skala); c.height = Math.round(bmp.height * skala);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise((ok, gagal) => c.toBlob(b => b ? ok(b) : gagal(new Error("gagal")), "image/jpeg", mutu));
+}
+const keDataURL = blob => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
+
+function muatUlang(){ siapkan(); hitungKategori(); buatFilter(); buatGaleri(); buatLinimasa(); pasangKartu(".linimasa li"); }
+
+function buatPesan(list){
+  const w = $("daftarPesan"); w.innerHTML = "";
+  if(!list.length){ w.innerHTML = '<p class="kosong">Belum ada pesan. Jadilah yang pertama.</p>'; return; }
+  list.forEach((p,i) => {
+    const a = document.createElement("article");
+    a.className = "pesan-kartu";
+    a.style.setProperty("--warna", WARNA[i % WARNA.length]);
+    a.innerHTML = "<p></p><div class='pengirim'><b></b><small></small></div>";
+    a.querySelector("p").textContent = p.isi;
+    a.querySelector("b").textContent = p.nama;
+    a.querySelector("small").textContent = p.dibuat ? tglLengkap(p.dibuat) : "";
+    w.appendChild(a);
+  });
+  pasangKartu(".pesan-kartu");
+}
+
+async function muatData(){
+  let kenangan = [], pesan = [];
+  try{
+    if(db){
+      const [k, p] = await Promise.all([
+        db.from("kenangan").select("*").order("dibuat", { ascending:false }),
+        db.from("pesan").select("*").order("dibuat", { ascending:false }).limit(100)
+      ]);
+      if(k.error || p.error) throw (k.error || p.error);
+      kenangan = k.data.map(r => ({
+        judul:r.judul, tanggal:r.tanggal, tempat:r.tempat, kategori:r.kategori,
+        cerita:dgnPengirim(r.cerita, r.pengirim),
+        foto: r.foto_path ? db.storage.from("kenangan").getPublicUrl(r.foto_path).data.publicUrl : ""
+      }));
+      pesan = p.data;
+    } else { kenangan = baca("kenangan"); pesan = baca("pesan"); }
+  }catch(e){ console.error(e); $("statusPesan").textContent = "Data tambahan belum bisa dimuat."; }
+  if(kenangan.length){ KENANGAN.length = 0; KENANGAN.push(...AWAL, ...kenangan); muatUlang(); }
+  buatPesan(pesan);
+}
+
+const dlg = $("dlgKenangan"), fk = $("formKenangan"), fp = $("formPesan");
+$("tambahKenangan").onclick = () => {
+  fk.elements.tanggal.value = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0,10);
+  $("statusKenangan").textContent = "";
+  dlg.showModal(); if(lenis) lenis.stop();
+};
+$("batalKenangan").onclick = () => dlg.close();
+dlg.addEventListener("close", () => { if(lenis) lenis.start(); });
+
+fk.onsubmit = async e => {
+  e.preventDefault();
+  const st = $("statusKenangan"), tb = $("kirimKenangan");
+  if(fk.elements.situs.value) return;
+  if(jeda()){ st.textContent = "Tunggu sebentar sebelum mengirim lagi."; return; }
+  tb.disabled = true; st.textContent = "Mengirim…";
+  try{
+    const f = fk.elements.foto.files[0];
+    const d = { judul:fk.elements.judul.value.trim(), tanggal:fk.elements.tanggal.value, tempat:fk.elements.tempat.value.trim(),
+      kategori:fk.elements.kategori.value, cerita:fk.elements.cerita.value.trim(), pengirim:fk.elements.pengirim.value.trim() };
+    if(db){
+      let path = null;
+      if(f){
+        const blob = await perkecil(f, 1400, .82);
+        path = buatId() + ".jpg";
+        const u = await db.storage.from("kenangan").upload(path, blob, { contentType:"image/jpeg" });
+        if(u.error) throw u.error;
+      }
+      const r = await db.from("kenangan").insert({ ...d, foto_path:path });
+      if(r.error) throw r.error;
+      st.textContent = KONFIG.LANGSUNG_TAMPIL ? "Terkirim! Kenangan sudah ditambahkan." : "Terkirim! Kenanganmu muncul setelah disetujui pemilik museum.";
+    } else {
+      const lokal = baca("kenangan");
+      lokal.push({ judul:d.judul, tanggal:d.tanggal, tempat:d.tempat, kategori:d.kategori,
+        cerita:dgnPengirim(d.cerita, d.pengirim), foto: f ? await keDataURL(await perkecil(f, 900, .7)) : "" });
+      simpan("kenangan", lokal);
+      st.textContent = "Tersimpan di perangkat ini (mode percobaan).";
+    }
+    catatKirim(); fk.reset(); await muatData();
+    setTimeout(() => dlg.close(), 1400);
+  }catch(err){
+    console.error(err);
+    st.textContent = err && err.name === "QuotaExceededError" ? "Penyimpanan perangkat penuh." : "Gagal mengirim. Periksa koneksi atau coba foto lain (JPG atau PNG).";
+  }
+  tb.disabled = false;
+};
+
+fp.elements.isi.addEventListener("input", () => { $("hitung").textContent = fp.elements.isi.value.length + "/200"; });
+fp.onsubmit = async e => {
+  e.preventDefault();
+  const st = $("statusPesan"), tb = $("kirimPesan");
+  if(fp.elements.situs.value) return;
+  if(jeda()){ st.textContent = "Tunggu sebentar sebelum mengirim lagi."; return; }
+  const nama = fp.elements.nama.value.trim(), isi = fp.elements.isi.value.trim();
+  tb.disabled = true; st.textContent = "Mengirim…";
+  try{
+    if(db){
+      const r = await db.from("pesan").insert({ nama, isi });
+      if(r.error) throw r.error;
+      st.textContent = KONFIG.LANGSUNG_TAMPIL ? "Terkirim!" : "Terkirim! Pesanmu muncul setelah disetujui.";
+    } else {
+      const l = baca("pesan");
+      l.unshift({ nama, isi, dibuat:new Date().toISOString() });
+      simpan("pesan", l);
+      st.textContent = "Tersimpan di perangkat ini (mode percobaan).";
+    }
+    catatKirim(); fp.reset(); $("hitung").textContent = "0/200";
+    const msg = st.textContent; await muatData(); st.textContent = msg;
+  }catch(err){ console.error(err); st.textContent = "Gagal mengirim. Coba lagi sebentar lagi."; }
+  tb.disabled = false;
+};
+
+muatData();

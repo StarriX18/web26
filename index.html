@@ -18,9 +18,10 @@
     <nav aria-label="Menu utama">
       <ul id="menu">
         <li><a href="#galeri">Galeri</a></li>
-        <li><a href="#linimasa">Our Journey</a></li>
+        <li><a href="#linimasa">Timestamp</a></li>
         <li><a href="#lagu">Lagu</a></li>
         <li><a href="#tentang">Kami</a></li>
+        <li><a href="#pesan">Pesan</a></li>
       </ul>
     </nav>
   </div>
@@ -32,7 +33,7 @@
     <div>
       <h1>Voyage 26</h1>
       <p>Duaenam pelaut, satu lautan, sejuta cerita. Berlayar bukan tentang menaklukkan ombak, melainkan belajar bertahan di tengah badai.</p>
-      <a class="tombol" href="#galeri">Masuk galeri</a>
+      <a class="tombol" href="#galeri">Mulai Perjalanan</a>
     </div>
     <div class="pelampung" aria-hidden="true"><span>26</span></div>
   </div>
@@ -43,7 +44,10 @@
   <div class="wrap">
     <h2 class="judul-bagian">Galeri</h2>
     <p class="sub">Pilih kategori, lalu ketuk foto untuk melihatnya lebih besar.</p>
-    <div class="filter" id="filter" role="group" aria-label="Kategori foto"></div>
+    <div class="alat">
+      <div class="filter" id="filter" role="group" aria-label="Kategori foto"></div>
+      <button class="tombol-tambah" id="tambahKenangan" type="button">+ Tambah kenangan</button>
+    </div>
     <div class="rak" id="rak"></div>
   </div>
 </section>
@@ -51,7 +55,7 @@
 <section class="arus" id="linimasa">
   <div class="gelombang" aria-hidden="true"></div>
   <div class="wrap">
-    <h2 class="judul-bagian">Our Journey</h2>
+    <h2 class="judul-bagian">Linimasa</h2>
     <p class="sub">Perjalanan kami, dari yang paling baru.</p>
     <ol class="linimasa" id="linimasaList"></ol>
   </div>
@@ -106,12 +110,48 @@
     <div class="teman" id="teman"></div>
   </div>
 </section>
+<section class="botol" id="pesan">
+  <div class="gelombang" aria-hidden="true"></div>
+  <div class="wrap">
+    <h2 class="judul-bagian">Pesan dalam botol</h2>
+    <p class="sub">Tinggalkan pesan singkat untuk kami semua.</p>
+    <form class="kaca formpesan" id="formPesan">
+      <label class="isian">Nama kamu<input name="nama" maxlength="40" required></label>
+      <label class="isian">Pesan<textarea name="isi" maxlength="200" required></textarea></label>
+      <div class="hitung" id="hitung">0/200</div>
+      <div class="jebakan" aria-hidden="true"><label>Situs<input name="situs" tabindex="-1" autocomplete="off"></label></div>
+      <div class="aksi"><p class="status" id="statusPesan" role="status"></p><button type="submit" class="tombol" id="kirimPesan">Kirim pesan</button></div>
+    </form>
+    <div class="daftar-pesan" id="daftarPesan"></div>
+  </div>
+</section>
 </main>
 
 <footer>
   <div class="gelombang" aria-hidden="true"></div>
-  <div class="wrap"><b>Museum 26</b><br>Sampai jumpa di pelayaran berikutnya.</div>
+  <div class="wrap"><b>Voyage 26</b><br>Sampai jumpa di pelayaran berikutnya.</div>
 </footer>
+
+<dialog class="dlg" id="dlgKenangan" aria-labelledby="dlgJudul" data-lenis-prevent>
+  <form id="formKenangan">
+    <h3 id="dlgJudul">Tambah kenangan</h3>
+    <label class="isian">Judul<input name="judul" maxlength="80" required></label>
+    <div class="baris">
+      <label class="isian">Tanggal<input type="date" name="tanggal" required></label>
+      <label class="isian">Kategori<select name="kategori"><option>Liburan</option><option>Acara</option><option>Sehari-hari</option><option>Lainnya</option></select></label>
+    </div>
+    <label class="isian">Tempat<input name="tempat" maxlength="80" required></label>
+    <label class="isian">Cerita singkat (opsional)<textarea name="cerita" maxlength="300"></textarea></label>
+    <label class="isian">Foto (opsional)<input type="file" name="foto" accept="image/*"></label>
+    <label class="isian">Nama kamu<input name="pengirim" maxlength="40" required></label>
+    <div class="jebakan" aria-hidden="true"><label>Situs<input name="situs" tabindex="-1" autocomplete="off"></label></div>
+    <div class="aksi">
+      <p class="status" id="statusKenangan" role="status"></p>
+      <button type="button" class="tombol-polos" id="batalKenangan">Batal</button>
+      <button type="submit" class="tombol" id="kirimKenangan">Kirim</button>
+    </div>
+  </form>
+</dialog>
 
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Foto besar">
   <button class="tutup" id="lbTutup" aria-label="Tutup">&times;</button>
@@ -129,6 +169,8 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.29/dist/lenis.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/motion@14.14.0/dist/motion.js"></script>
 <script src="script.js"></script>

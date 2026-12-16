@@ -220,3 +220,21 @@ html.lenis,html.lenis body{height:auto}
 .pengirim small{color:var(--abu);white-space:nowrap}
 @media (max-width:1000px){.daftar-pesan{column-count:2}}
 @media (max-width:760px){.daftar-pesan{column-count:1}.baris{grid-template-columns:1fr}}
+
+/* Navbar ala Dynamic Island */
+.pil{--per:cubic-bezier(.3,1.15,.4,1);gap:0;transition:padding .5s var(--per),background .4s,width .5s var(--per)}
+.logo{gap:8px;transition:margin .5s var(--per),gap .5s var(--per)}
+.nama{display:inline-block;max-width:120px;overflow:hidden;white-space:nowrap;transition:max-width .5s var(--per),opacity .3s}
+.konteks{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;font-size:.92rem;font-weight:500;color:#fff;transition:max-width .5s var(--per),opacity .35s}
+nav{max-width:540px;overflow:hidden;transition:max-width .5s var(--per),opacity .3s}
+.burger{overflow:hidden;transition:width .5s var(--per),opacity .3s}
+.mengecil:not(.buka-pulau) .pil{padding:10px 18px;background:rgba(5,22,40,.88);cursor:pointer}
+.mengecil:not(.buka-pulau) .logo{gap:0;margin-right:8px}
+.mengecil:not(.buka-pulau) .nama{max-width:0;opacity:0}
+.mengecil:not(.buka-pulau) .konteks{max-width:140px;opacity:1}
+.mengecil:not(.buka-pulau) nav{max-width:0;opacity:0;pointer-events:none}
+.mengecil:not(.buka-pulau) .burger{width:0;opacity:0;pointer-events:none}
+@media (max-width:760px){
+  .pil{width:min(100%,520px)}
+  .mengecil:not(.buka-pulau) .pil{width:min(100%,170px);justify-content:center}
+}

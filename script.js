@@ -513,3 +513,49 @@ fp.onsubmit = async e => {
 };
 
 muatData();
+
+(function(){
+  const header = document.querySelector("header"), pil = header.querySelector(".pil"), logo = pil.querySelector(".logo");
+  // Bungkus teks logo dan buat label bagian aktif, jadi index.html tidak perlu diubah
+  if(!logo.querySelector(".nama")){
+    const nama = document.createElement("span");
+    nama.className = "nama"; nama.textContent = logo.textContent.trim();
+    [...logo.childNodes].filter(n => n.nodeType === 3).forEach(n => n.remove());
+    logo.appendChild(nama);
+  }
+  let konteks = document.getElementById("konteks");
+  if(!konteks){
+    konteks = document.createElement("span");
+    konteks.id = "konteks"; konteks.className = "konteks"; konteks.setAttribute("aria-hidden", "true");
+    konteks.textContent = "Beranda";
+    logo.after(konteks);
+  }
+  const NAMA = { beranda:"Beranda", galeri:"Galeri", linimasa:"Linimasa", lagu:"Lagu", tentang:"Kami", pesan:"Pesan" };
+  const pengamat = new IntersectionObserver(es => es.forEach(e => {
+    if(e.isIntersecting) konteks.textContent = NAMA[e.target.id] || "";
+  }), { rootMargin:"-45% 0px -50% 0px" });
+  Object.keys(NAMA).forEach(id => { const el = document.getElementById(id); if(el) pengamat.observe(el); });
+
+  let buka = false, timer = null, yBuka = 0;
+  const atur = () => header.classList.toggle("buka-pulau", buka);
+  const bukaPulau = () => { clearTimeout(timer); buka = true; yBuka = window.scrollY; atur(); };
+  const tutupPulau = (tunda = 250) => { clearTimeout(timer); timer = setTimeout(() => { buka = false; atur(); }, tunda); };
+  const menuTerbuka = () => document.getElementById("menu").classList.contains("buka");
+  function perbarui(){
+    const kecil = window.scrollY > 80;
+    header.classList.toggle("mengecil", kecil);
+    if(!kecil || (buka && Math.abs(window.scrollY - yBuka) > 40 && !menuTerbuka())){ buka = false; atur(); }
+  }
+  window.addEventListener("scroll", perbarui, { passive:true });
+  if(matchMedia("(hover: hover)").matches){
+    pil.addEventListener("mouseenter", bukaPulau);
+    pil.addEventListener("mouseleave", () => { if(!menuTerbuka()) tutupPulau(); });
+  }
+  pil.addEventListener("focusin", bukaPulau);
+  pil.addEventListener("focusout", e => { if(!pil.contains(e.relatedTarget) && !menuTerbuka()) tutupPulau(100); });
+  // Saat mengecil, ketukan pertama hanya membesarkan pil
+  pil.addEventListener("click", e => {
+    if(header.classList.contains("mengecil") && !buka){ e.preventDefault(); e.stopPropagation(); bukaPulau(); }
+  }, true);
+  perbarui();
+})();

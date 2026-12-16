@@ -374,8 +374,12 @@ pasangKartu(".butir", { masuk:false });
 
 /* Menu aktif sesuai bagian yang terlihat */
 const tautan = [...document.querySelectorAll("nav a")];
+const NAMA_BAGIAN = { beranda:"Beranda", galeri:"Galeri", linimasa:"Linimasa", lagu:"Lagu", tentang:"Kami", pesan:"Pesan" };
 const pengamat = new IntersectionObserver(es => es.forEach(e => {
-  if(e.isIntersecting) tautan.forEach(a => a.classList.toggle("aktif", a.getAttribute("href") === "#" + e.target.id));
+  if(e.isIntersecting){
+    tautan.forEach(a => a.classList.toggle("aktif", a.getAttribute("href") === "#" + e.target.id));
+    $("konteks").textContent = NAMA_BAGIAN[e.target.id] || "";
+  }
 }), { rootMargin:"-45% 0px -50% 0px" });
 ["beranda","galeri","linimasa","lagu","tentang","pesan"].forEach(id => { const s = document.getElementById(id); if(s) pengamat.observe(s); });
 
@@ -391,6 +395,16 @@ const tglLengkap = iso => { const d = new Date(iso); return `${d.getDate()} ${BU
 const dgnPengirim = (cerita, nama) => cerita + (cerita ? " " : "") + "(oleh " + nama + ")";
 const jeda = () => Date.now() - (+localStorage.getItem("museum26:terakhir") || 0) < 15000;
 const catatKirim = () => localStorage.setItem("museum26:terakhir", Date.now());
+
+function pesanGalat(err, umum){
+  const kode = err && err.code, msg = (err && err.message) || "";
+  if(err && err.name === "QuotaExceededError") return "Penyimpanan perangkat penuh.";
+  if(kode === "42501" || /permission denied/i.test(msg)) return "Gagal: izin database belum diatur. Jalankan ulang supabase-setup.sql (bagian GRANT).";
+  if(kode === "42P01" || kode === "PGRST205" || /schema cache/i.test(msg)) return "Gagal: tabel belum dibuat. Jalankan supabase-setup.sql di Supabase.";
+  if(/failed to fetch|networkerror/i.test(msg)) return "Gagal: tidak bisa menghubungi Supabase. Periksa SUPABASE_URL di config.js.";
+  if(/invalid api key|jwt/i.test(msg)) return "Gagal: kunci di config.js tidak valid.";
+  return umum + (msg ? " (" + msg + ")" : "");
+}
 
 async function perkecil(file, maks, mutu){
   const bmp = await createImageBitmap(file);
@@ -436,7 +450,7 @@ async function muatData(){
       }));
       pesan = p.data;
     } else { kenangan = baca("kenangan"); pesan = baca("pesan"); }
-  }catch(e){ console.error(e); $("statusPesan").textContent = "Data tambahan belum bisa dimuat."; }
+  }catch(e){ console.error(e); $("statusPesan").textContent = pesanGalat(e, "Data tambahan belum bisa dimuat."); }
   if(kenangan.length){ KENANGAN.length = 0; KENANGAN.push(...AWAL, ...kenangan); muatUlang(); }
   buatPesan(pesan);
 }
@@ -482,7 +496,7 @@ fk.onsubmit = async e => {
     setTimeout(() => dlg.close(), 1400);
   }catch(err){
     console.error(err);
-    st.textContent = err && err.name === "QuotaExceededError" ? "Penyimpanan perangkat penuh." : "Gagal mengirim. Periksa koneksi atau coba foto lain (JPG atau PNG).";
+    st.textContent = pesanGalat(err, "Gagal mengirim. Coba foto lain (JPG atau PNG).");
   }
   tb.disabled = false;
 };
@@ -508,39 +522,20 @@ fp.onsubmit = async e => {
     }
     catatKirim(); fp.reset(); $("hitung").textContent = "0/200";
     const msg = st.textContent; await muatData(); st.textContent = msg;
-  }catch(err){ console.error(err); st.textContent = "Gagal mengirim. Coba lagi sebentar lagi."; }
+  }catch(err){ console.error(err); st.textContent = pesanGalat(err, "Gagal mengirim."); }
   tb.disabled = false;
 };
 
 muatData();
 
+/* Navbar ala Dynamic Island */
 (function(){
-  const header = document.querySelector("header"), pil = header.querySelector(".pil"), logo = pil.querySelector(".logo");
-  // Bungkus teks logo dan buat label bagian aktif, jadi index.html tidak perlu diubah
-  if(!logo.querySelector(".nama")){
-    const nama = document.createElement("span");
-    nama.className = "nama"; nama.textContent = logo.textContent.trim();
-    [...logo.childNodes].filter(n => n.nodeType === 3).forEach(n => n.remove());
-    logo.appendChild(nama);
-  }
-  let konteks = document.getElementById("konteks");
-  if(!konteks){
-    konteks = document.createElement("span");
-    konteks.id = "konteks"; konteks.className = "konteks"; konteks.setAttribute("aria-hidden", "true");
-    konteks.textContent = "Beranda";
-    logo.after(konteks);
-  }
-  const NAMA = { beranda:"Beranda", galeri:"Galeri", linimasa:"Linimasa", lagu:"Lagu", tentang:"Kami", pesan:"Pesan" };
-  const pengamat = new IntersectionObserver(es => es.forEach(e => {
-    if(e.isIntersecting) konteks.textContent = NAMA[e.target.id] || "";
-  }), { rootMargin:"-45% 0px -50% 0px" });
-  Object.keys(NAMA).forEach(id => { const el = document.getElementById(id); if(el) pengamat.observe(el); });
-
+  const header = document.querySelector("header"), pil = header.querySelector(".pil");
   let buka = false, timer = null, yBuka = 0;
   const atur = () => header.classList.toggle("buka-pulau", buka);
   const bukaPulau = () => { clearTimeout(timer); buka = true; yBuka = window.scrollY; atur(); };
   const tutupPulau = (tunda = 250) => { clearTimeout(timer); timer = setTimeout(() => { buka = false; atur(); }, tunda); };
-  const menuTerbuka = () => document.getElementById("menu").classList.contains("buka");
+  const menuTerbuka = () => $("menu").classList.contains("buka");
   function perbarui(){
     const kecil = window.scrollY > 80;
     header.classList.toggle("mengecil", kecil);
